@@ -1,0 +1,42 @@
+[workspace]
+authors = ["Frederic De Groef <f.degroef@gmail.com>"]
+channels = ["conda-forge"]
+name = "hello_aten"
+platforms = ["win-64"]
+version = "0.1.0"
+
+[tasks]
+make-sln = "mkdir _build_vs && cmake -S . -B _build_vs -G \"Visual Studio 17 2022\" && cmake --build _build_vs --config Release"
+configure-nmake = "cmake -S . -B _build_nmake -G \"NMake Makefiles\" -DCMAKE_BUILD_TYPE=Release"
+build-nmake = "cmake --build _build_nmake"
+configure = "cmake -S . -B _build -G Ninja -DCMAKE_BUILD_TYPE=Release"
+build = "cmake --build _build"
+run = { cmd = "./_build/hello_aten.exe", env = { PATH = "$CONDA_PREFIX/Lib/site-packages/torch/lib;$PATH" } }
+test = "echo 'No tests defined yet.'"
+
+[dependencies]
+cuda = "12.8.*"
+cuda-toolkit = "*"
+python = "3.12.*"
+cmake = "==3.28"
+ninja = "*"
+
+
+[pypi-dependencies]
+torch = "==2.8"
+torchvision = "*"
+
+
+[pypi-options]
+extra-index-urls = ["https://download.pytorch.org/whl/cu128"]
+
+[target.win.activation.env]
+# For Ninja builds, use conda CUDA
+# For Visual Studio, unset these to use system CUDA
+CUDA_HOME = "${CONDA_PREFIX}/Library"
+CUDA_PATH = "${CONDA_PREFIX}/Library"
+CMAKE_PREFIX_PATH = "${CONDA_PREFIX};${CONDA_PREFIX}/lib/site-packages/torch"
+
+[target.win.tasks]
+# Override update-sln to use system CUDA instead of conda CUDA
+update-sln = { cmd = "cmake -S . -B _build_vs -G \"Visual Studio 17 2022\"", env = { CUDA_HOME = "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8", CUDA_PATH = "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8", CUDA_PATH_V12_8 = "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8" } }
